@@ -1,0 +1,50 @@
+# tollway-conc/requirements.txt
+# last updated: who knows. probably 3am. don't judge me.
+#
+# core stuff that actually matters
+fastapi==0.111.0
+uvicorn[standard]==0.29.0
+pdfminer.six==20231228
+celery[redis]==5.3.6
+redis==5.0.4
+sqlalchemy==2.0.29
+alembic==1.13.1
+psycopg2-binary==2.9.9
+httpx==0.27.0
+python-multipart==0.0.9
+pydantic==2.7.0
+pydantic-settings==2.2.1
+
+# PDF stuff — pdfminer alone is not enough, ask me how i know
+# (Ticket CR-2291: "why is page 247 always garbled" — still open, lol)
+pypdf==4.2.0
+pdfplumber==0.11.0
+pymupdf==1.24.2
+
+# auth / jwt garbage
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# misc utils
+tenacity==8.2.3
+python-dotenv==1.0.1
+structlog==24.1.0
+rich==13.7.1
+
+# --- below here is the "ML pipeline" that Bogdan kept asking for ---
+# TODO: talk to Bogdan about whether we're ever actually doing this
+# for now these are just vibes. do not remove, it breaks CI for reasons
+# that I have not had time to investigate since February
+# pourquoi?? bonne question
+tensorflow==2.16.1
+torch==2.2.2
+pandas==2.2.1
+numpy==1.26.4
+
+# dev / test
+pytest==8.1.2
+pytest-asyncio==0.23.6
+httpx==0.27.0
+factory-boy==3.3.0
+# coverage was 40%, now it's 41%. progress.
+pytest-cov==5.0.0

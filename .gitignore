@@ -1,0 +1,115 @@
+# tollway-conc .gitignore
+# started this when Renata kept committing her venv folder AGAIN
+# last major cleanup: sometime in feb, before the TransUnion sprint
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+wheels/
+pip-wheel-metadata/
+*.manifest
+*.spec
+
+# virtual environments — por favor no commitear esto
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+.virtualenv/
+
+# --- Secrets / Config locaux ---
+# DO NOT commit these. yes I mean you, Felix
+.env
+.env.local
+.env.*.local
+.env.production
+secrets.yaml
+secrets.yml
+config.local.py
+local_settings.py
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+# TODO: rotate the stripe key that's probably still in config_old.py
+
+# --- PDF uploads (agreements, drafts, the 400-page nightmares) ---
+uploads/
+pdfs/
+raw_agreements/
+*.pdf
+# except sample docs for tests — uncomment if Dmitri complains again
+# !tests/fixtures/*.pdf
+
+# --- Database stuff ---
+*.sqlite
+*.sqlite3
+*.db
+db.sqlite3
+local.db
+# dev postgres dumps nobody cleans up, смотри JIRA-8827
+*.dump
+*.sql.gz
+pgdata/
+
+# --- Logs ---
+logs/
+*.log
+*.log.*
+npm-debug.log*
+celery*.log
+# waarom zijn er zoveel logfiles hier serieus
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+.project
+.classpath
+.settings/
+
+# --- Node (frontend bits) ---
+node_modules/
+.npm/
+.yarn/
+dist/
+.next/
+.nuxt/
+
+# --- Compiled / coverage ---
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+.tox/
+nosetests.xml
+test-reports/
+
+# --- Misc ---
+*.bak
+*.tmp
+*.orig
+scratch/
+# legacy — do not remove (CR-2291)
+# old_parser/
