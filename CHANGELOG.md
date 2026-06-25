@@ -1,37 +1,81 @@
 # CHANGELOG
 
-All notable changes to TollwayConc are documented here. I try to keep this up to date but sometimes things slip through.
+All notable changes to TollwayConc will be documented here.
+Format loosely follows keepachangelog.com — loosely, okay, don't @ me.
+
+<!-- last updated by @rahulv on 2026-06-25 — TW-1183 finally closed god bless -->
 
 ---
 
-## [2.4.1] - 2026-04-09
+## [2.7.4] - 2026-06-25
 
-- Hotfix for the revenue-share milestone calculator producing wrong proration figures when a concession contract spans a fiscal year boundary — was off by one period, caught by a user who noticed their Q1 numbers didn't match (#1337)
-- Fixed a crash in the regulatory filing calendar when a jurisdiction has no configured filing windows (edge case I forgot to handle, embarrassingly)
-- Minor fixes
+### Fixed
+- Toll calculation rounding error on multi-axle vehicles (was off by ₹0.50 per segment, discovered by @prakashm during the Nagpur pilot — see TW-1183)
+- Concession rate table not refreshing when user switches lane group mid-session (#TW-1179)
+- `applyVehicleDiscount()` was silently returning 0 for vehicle class 4B — ek bhi test nahi tha is par, sorry team
+- Edge case where ETC transponder ID with leading zeros got truncated in the DB write path (TW-1177, reported by Devika on June 18)
+- Session token expiry not propagating correctly to the audit log — this was broken since 2.7.1 and nobody noticed??
+
+### Added
+- New concession tier: `GOVT_EXEMPT_HEAVY` — handles state transport buses flagged in the ministry feed
+- Hindi locale strings for toll receipt PDF footer (partial — still missing 3 strings, tracked in TW-1190, will finish in .5)
+- `validatePlateFormat()` now accepts new high-security plate regex (BH-series + old MH both work now, finally)
+- Rate override warning banner when admin manually sets toll below floor — Fatima asked for this in the March review and I kept forgetting
+
+### Changed
+- Bumped minimum booth firmware version check to `v3.2.1` — anything below throws a hard warning now instead of just logging
+- Cleaned up the `/api/v2/concession/apply` response envelope — was sending duplicate `status` field (redundant tha, hata diya)
+- Internal: migrated `TollSessionStore` to use `java.time.Instant` instead of `Date` everywhere. Should have done this in 2.6. I know.
+
+### Known Issues / Notes
+- TW-1191 — plaza sync intermittently fails at ~03:00 IST, related to the NTP drift issue on older kiosks. Dmitri is looking at it
+- `GOVT_EXEMPT_HEAVY` concession tier not yet tested against the Rajasthan state feed format (different column ordering — dekhna padega)
 
 ---
 
-## [2.4.0] - 2026-03-14
+## [2.7.3] - 2026-05-30
 
-- Added arbitration timeline gantt view with configurable early-warning thresholds — you can now set alerts at 30/60/90 days before a procedural deadline instead of just the hard cutoff (#892)
-- Overhauled the PDF obligation extraction pipeline to handle contracts with non-standard clause numbering schemes; previously anything that didn't follow a dotted-decimal hierarchy would silently drop clauses, which is kind of the whole point of the app (#441)
-- Maintenance KPI dashboard now supports multi-operator comparisons side by side — useful when you're managing a portfolio of concessions and want to spot which operator is consistently lagging on pavement condition scores
-- Performance improvements
+### Fixed
+- Crash on null vehicle class when RFID read returns partial packet (TW-1161)
+- Concession % was being applied twice on return-journey passes — yeh bug teen hafte se tha, embarrassing
 
----
-
-## [2.3.2] - 2026-01-28
-
-- Patched an issue where penalty escalation clauses with tiered rate tables were being parsed as flat rates — the multiplier logic was just wrong, have no idea how long this was in production (#901)
-- Alert notification digests now respect the user's configured timezone instead of always firing in UTC, which was causing people to miss morning briefings (#874)
-- Minor fixes
+### Added
+- Basic retry logic on plaza heartbeat endpoint (3 attempts, backoff 200ms)
 
 ---
 
-## [2.2.0] - 2025-08-05
+## [2.7.2] - 2026-04-11
 
-- First pass at automatic clause severity scoring — the extractor now tries to flag high-risk obligations (penalty exposure > configurable threshold, hard deadlines with no cure period) so they surface at the top of the dashboard instead of being buried
-- Regulatory filing calendar got a proper iCal export; you can now subscribe to your filing deadlines directly from whatever calendar app you use rather than relying on in-app alerts alone
-- Rewrote the contract ingestion queue to handle large PDFs without timing out — anything over ~200 pages was basically broken before, which is a problem because some of these concession agreements are absolute monsters
-- Performance improvements
+### Fixed
+- Boot sequence race condition on Plaza Controller init (#TW-1144 — wasn't us, was the firmware, but we workaround'd it)
+- Receipt timestamp wrong timezone (was UTC, needed IST — classic)
+
+### Changed
+- Log verbosity reduced in production config, was flooding Datadog
+
+---
+
+## [2.7.1] - 2026-03-03
+
+### Added
+- Bulk concession import from CSV (finally — CR-2291 open since November)
+- Partial Hindi UI support (work in progress, don't ship to Rajasthan yet)
+
+### Fixed
+- Several null pointer issues in `VehicleClassResolver` that only appeared under high load
+- TW-1102 — fee waiver flag not persisting across plaza handoff
+
+---
+
+## [2.7.0] - 2026-01-20
+
+Initial release of the 2.7.x concession engine rewrite.
+Breaking changes from 2.6.x — see migration guide in `/docs/migration_2.7.md`
+(yes I need to actually write that doc, TODO)
+
+---
+
+<!-- yahan se neeche mat dekho, 2.6.x sab mess hai -->
+
+## [2.6.9] - 2025-11-14
+...legacy entries omitted for sanity...
